@@ -1,0 +1,54 @@
+ body {
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+            background-color: #222;
+            color: white;
+            overflow: hidden;
+        }
+        h2 {
+            margin-top: 10px;
+            text-shadow: 2px 2px #000;
+        }
+        #gameArea {
+            width: 450px; 
+            height: 600px;
+            border: 4px solid #333;
+            margin: auto; 
+            position: relative; 
+            overflow: hidden; 
+            background-image: url('bg.jpg'); /* Pastikan file ini ada */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        #player {
+            width: 80px; 
+            height: 80px; 
+            position: absolute; 
+            bottom: 20px; 
+            left: 185px;
+            background-image: url('pea.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: transform 0.1s;
+        }
+        .bullet {
+            width: 40px; 
+            height: 40px;
+            background-image: url('peaa.png'); 
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: absolute;
+        }
+        .enemy {
+            width: 80px; 
+            height: 90px;
+            background-image: url('zom.png'); 
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: absolute;
+        }

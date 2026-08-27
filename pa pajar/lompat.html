@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Sederhana</title>
+
+    <style>
+        body{
+            margin: 0;
+           
+        }
+
+        #app{
+            background-image: url('bb.jpg') ;
+           background-size: contain;
+            height: 100vh;
+            background: width 100%;
+            width: 1000%;
+            
+          
+            position: relative;
+            overflow: hidden;
+        }
+
+        #object{
+            width: 100px;
+            height: 100px;
+            background-image: url('3.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: absolute;
+            bottom: 0;
+            left: 100px;
+        }
+
+        #hambatan{
+           width: 150px;
+            height: 150px;
+            background-image: url('2.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: absolute;
+            bottom: 0;
+            left: 100px;
+        }
+
+        #score{
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+            color: white;
+        }
+
+       
+    </style>
+</head>
+<body>
+
+    
+<div id="app">
+    <div id="object"></div>
+    <div id="hambatan"></div>
+    <div id="score">skor: 0</div>
+</div>
+
+<script>
+const object = document.getElementById("object")
+const hambatan = document.getElementById("hambatan")
+const scoreText = document.getElementById("score")
+
+let score = 0;
+let y = 0;
+let x = window.innerWidth;
+let kecepatan = 0;
+let gravity = -0.2;
+let jump = false;
+
+let obstacleSpeed = 5;
+let lastIncrease = 0;
+
+document.addEventListener("keydown",(e)=>{
+    if (e.code === "Space" && !jump){
+        kecepatan = 12;
+        jump = true;
+    }
+});
+
+function gameloop(){
+
+    kecepatan += gravity;
+    y += kecepatan;
+
+    if(y <= 0 ){
+        y = 0;
+        kecepatan = 0;
+        jump = false;
+    }
+
+    object.style.bottom = y + "px";
+
+    x -= obstacleSpeed;
+
+    if(x < -25){
+        x = window.innerWidth;
+    }
+
+    hambatan.style.left = x + 'px';
+
+    let obj = object.getBoundingClientRect();
+    let obs = hambatan.getBoundingClientRect();
+
+    if(
+
+    
+        obj.right > obs.left && 
+        obj.left < obs.right &&
+        obj.bottom > obs.top &&
+        obj.top < obs.bottom
+)
+    {
+         x = window.innerWidth;
+        alert('kalah, skor: ' + score);
+        location.reload();
+    
+    }
+
+
+    score++;
+    scoreText.textContent = "skor: " + score;
+
+    
+    if (score % 100 === 0 && score !== lastIncrease) {
+        obstacleSpeed += 5;
+        lastIncrease = score;
+    }
+
+    requestAnimationFrame(gameloop);
+}
+ 
+gameloop();
+</script>
+
+</body>
+</html> 

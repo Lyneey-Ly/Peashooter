@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tembak - Advanced Version</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: white;
+            overflow: hidden;
+            margin: 0;
+            padding: 10px;
+        }
+        
+        /* Container Utama */
+        #appContainer {
+            position: relative;
+            width: 450px;
+            height: 700px; 
+            margin: auto;
+        }
+
+        /* Tampilan Header */
+        .header-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #16213e 0%, #0f3460 100%);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #e94560;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+            display: none; 
+        }
+        .header-info span { color: #4CAF50; font-size: 20px;}
+        #livesDisplay { color: #ff4444; transition: transform 0.2s; }
+        .lives-bump { transform: scale(1.5); }
+        
+        /* Area Permainan & Parallax */
+        #gameArea {
+            width: 100%; 
+            height: 600px;
+            border: 4px solid #444;
+            border-radius: 10px;
+            position: relative; 
+            overflow: hidden; 
+            background-image: url('bg.jpg'); 
+            background-color: #2a363b;
+            background-size: 100% auto; 
+            background-repeat: repeat;
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+            display: none; 
+            transform: translate(0, 0);
+        }
+
+        /* SCREEN SHAKE ANIMATION */
+        .shake-active { animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 2px, 0); }
+            20%, 80% { transform: translate3d(3px, -3px, 0); }
+            30%, 50%, 70% { transform: translate3d(-5px, 5px, 0); }
+            40%, 60% { transform: translate3d(5px, -5px, 0); }
+        }
+
+        /* Weather / Event Overlay */
+        #weatherOverlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 80;
+            transition: background-color 2s ease, opacity 2s ease;
+            opacity: 0;
+        }
+        .weather-storm { background-color: rgba(0, 50, 150, 0.4); opacity: 1 !important; }
+        .weather-eclipse { background-color: rgba(0, 0, 0, 0.85); opacity: 1 !important; }
+
+        /* Layar Overlays */
+        .overlay-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(26, 26, 46, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            border-radius: 10px;
+            border: 4px solid #e94560;
+            box-sizing: border-box;
+            transition: opacity 0.3s;
+        }
+
+        #pauseScreen {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: #4CAF50;
+            backdrop-filter: blur(3px);
+        }
+
+        .title-text {
+            font-size: 40px;
+            font-weight: bold;
+            color: #a8ff78;
+            text-shadow: 0 0 15px #4CAF50;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #e94560, #ff0055);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.7);
+        }
+        .btn-secondary {
+            background: linear-gradient(45deg, #0f3460, #16213e);
+            box-shadow: 0 5px 15px rgba(15, 52, 96, 0.4);
+        }
+
+        /* Skin Selector */
+        .skin-selector {
+            display: flex; gap: 20px; margin-bottom: 20px;
+        }
+        .skin-option {
+            width: 60px; height: 60px;
+            background-image: url('pea.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            border: 3px solid #555;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .skin-option.active { border-color: #a8ff78; box-shadow: 0 0 15px #a8ff78; transform: scale(1.1); }
+        #skin1 { filter: hue-rotate(0deg); } 
+        #skin2 { filter: hue-rotate(180deg); } 
+        #skin3 { filter: hue-rotate(280deg); } 
+
+        /* Karakter & Entitas */
+        #player {
+            width: 80px; height: 80px; 
+            position: absolute; bottom: 20px; left: 185px;
+            background-image: url('pea.png');
+            border-radius: 50%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: opacity 0.2s, transform 0.1s;
+            z-index: 100;
+        }
+        
+        /* SHOOTING RECOIL ANIMATION */
+        .player-shoot { animation: recoilAnim 0.15s ease-out; }
+        @keyframes recoilAnim {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.1) translateY(5px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        #helperPlant {
+            width: 40px; height: 40px; 
+            position: absolute; bottom: 20px; 
+            background-image: url('pea.png'); 
+            border-radius: 50%;
+            background-size: contain;
+            display: none;
+            z-index: 100;
+        }
+        
+        .bullet { width: 20px; height: 20px; background-image: url('peaa.png'); background-color: #a8ff78; border-radius: 50%; background-size: contain; position: absolute; box-shadow: 0 0 8px #a8ff78; z-index: 90;}
+        .boss-bullet { width: 30px; height: 30px; background-color: #ff3333; border-radius: 50%; position: absolute; box-shadow: 0 0 15px red; z-index: 90;}
+        .enemy-bullet { width: 15px; height: 15px; background-color: #ff8800; border-radius: 50%; position: absolute; box-shadow: 0 0 10px #ff8800; z-index: 90;}
+        
+        /* Tipe-Tipe Musuh */
+        .enemy { 
+            width: 70px; height: 80px; 
+            background-image: url('zom.png'); background-color: #7f8fa6; 
+            border-radius: 10px; background-size: contain; 
+            background-repeat: no-repeat; background-position: center; 
+            position: absolute; z-index: 70;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .enemy-tough { background-color: #c23616; border: 2px solid white; }
+        .enemy-shooter { background-color: #0097e6; border: 2px solid #00a8ff; box-shadow: 0 0 10px #00a8ff; }
+        .enemy-kamikaze { background-color: #ffb142; border: 2px dashed red; border-radius: 20px; box-shadow: 0 0 10px #ffb142;}
+        .enemy-zigzag { background-color: #9b59b6; border-radius: 50%; }
+        
+        /* Animasi Musuh Mati */
+        .enemy-dead { transform: scale(0.1) rotate(180deg); opacity: 0; }
+
+        .has-shield { box-shadow: 0 0 20px 8px rgba(0, 255, 255, 0.7); border: 3px solid cyan; }
+        .boss { width: 120px; height: 130px; background-image: url('zom.png'); background-color: #8c7ae6; border: 4px solid #e1b12c; border-radius: 15px; background-size: contain; position: absolute; z-index: 75; transition: transform 0.2s; }
+
+        /* Skill Drops & Effects */
+        .skill-drop {
+            width: 35px; height: 35px; position: absolute; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; color: white; font-size: 16px;
+            animation: pulse 1s infinite alternate; border: 2px solid white; z-index: 85;
+            text-shadow: 0 0 5px black;
+        }
+        .drop-ulti { background-color: #ff9800; }
+        .drop-helper { background-color: #00bcd4; }
+        .drop-cherry { background-color: #e91e63; }
+        .drop-life { background-color: #4CAF50; border-radius: 50%; } /* Nyawa Tambahan */
+        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.1); box-shadow: 0 0 10px white; } }
+
+        .toast-notification {
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8); color: #fff; padding: 10px 20px;
+            border-radius: 8px; font-weight: bold; font-size: 16px;
+            pointer-events: none; z-index: 150; opacity: 0;
+            border: 2px solid #fff; transition: opacity 0.3s; text-align: center;
+        }
+
+        /* Floating Text Anim */
+        .floating-text {
+            position: absolute; font-weight: bold; font-size: 20px;
+            pointer-events: none; z-index: 160;
+            animation: floatUp 0.8s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1.5); }
+        }
+
+        .cherry-explosion { position: absolute; width: 200px; height: 200px; background-image: url('bom.png'); background-color: rgba(255, 51, 51, 0.6); border: 5px solid #ff3333; border-radius: 50%; z-index: 110; pointer-events: none; transform: translate(-50%, -50%); animation: explodeAnim 0.5s ease-out forwards; }
+        @keyframes explodeAnim { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; } }
+        
+        .ulti-flash { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 255, 255, 0.8); z-index: 120; pointer-events: none; animation: flashAnim 0.8s ease-out forwards; }
+        @keyframes flashAnim { 0% { opacity: 1; transform: scaleY(0); transform-origin: top; } 50% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+
+        /* UI Panel */
+        #ui-panel {
+            margin-top: 10px; background: #222; padding: 10px;
+            border-radius: 10px; display: none; 
+            border: 1px solid #444; width: 100%; box-sizing: border-box;
+        }
+        #ui-panel p { margin: 0 0 8px 0; color: #ccc; font-size: 13px;}
+        .skill-container { display: flex; gap: 10px; justify-content: center; }
+        .skill-btn {
+            padding: 8px 10px; background-color: #333; color: #777;
+            border: 2px solid #555; border-radius: 5px; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center;
+            min-width: 110px; transition: all 0.3s;
+        }
+        .skill-btn span.key { background: white; color: black; padding: 2px 6px; border-radius: 3px; margin-bottom: 5px; font-size: 12px; }
+        .skill-desc { font-size: 10px; font-weight: normal; margin-top: 3px; opacity: 0.7;}
+        
+        .skill-btn.ready-ulti { background-color: #ff9800; color: white; border-color: #fff; box-shadow: 0 0 10px #ff9800; transform: translateY(-3px); }
+        .skill-btn.ready-helper { background-color: #00bcd4; color: white; border-color: #fff; box-shadow: 0 0 10px #00bcd4; transform: translateY(-3px);}
+        .skill-btn.ready-cherry { background-color: #e91e63; color: white; border-color: #fff; box-shadow: 0 0 10px #e91e63; transform: translateY(-3px);}
+    </style>
+</head>
+<body>
+
+    <div id="appContainer">
+        <div class="header-info" id="gameHeader">
+            <div>❤️ Nyawa: <span id="livesDisplay">3</span></div>
+            <div>🌟 Level: <span id="levelDisplay">1</span></div>
+            <div>🎯 Skor: <span id="score">0</span></div>
+            <div>🏆 High: <span id="highscore">0</span></div>
+        </div>
+
+        <div id="mainMenu" class="overlay-screen">
+            <div class="title-text">PLANTS SHOOTER</div>
+            <p>Pilih Skin Karakter:</p>
+            <div class="skin-selector">
+                <div class="skin-option active" id="skin1" onclick="pilihSkin(0, this)"></div>
+                <div class="skin-option" id="skin2" onclick="pilihSkin(180, this)"></div>
+                <div class="skin-option" id="skin3" onclick="pilihSkin(280, this)"></div>
+            </div>
+            <button class="btn" onclick="mulaiGame()">MAIN SEKARANG</button>
+        </div>
+
+        <div id="pauseScreen" class="overlay-screen" style="display: none;">
+            <div class="title-text" style="color: #4CAF50; text-shadow: 0 0 15px #4CAF50;">PAUSED</div>
+            <button class="btn btn-secondary" onclick="togglePause()">LANJUT (P)</button>
+            <button class="btn btn-secondary" onclick="kembaliKeMenu()">KEMBALI KE MENU</button>
+        </div>
+
+        <div id="gameOverScreen" class="overlay-screen" style="display: none;">
+            <div class="title-text" style="color: #ff4444; text-shadow: 0 0 15px red;">GAME OVER</div>
+            <h2 style="margin:5px;">Skor Akhir: <span id="finalScore">0</span></h2>
+            <h3 style="margin:5px; margin-bottom: 20px;">Level: <span id="finalLevel">1</span></h3>
+            <button class="btn" onclick="resetGame()">MAIN LAGI</button>
+            <button class="btn btn-secondary" onclick="kembaliKeMenu()">KEMBALI KE MENU</button>
+        </div>
+
+        <div id="gameArea">
+            <div id="weatherOverlay"></div> 
+            <div id="player"></div>
+            <div id="helperPlant"></div>
+            <div id="skillToast" class="toast-notification">Skill Didapatkan!</div>
+        </div>
+        
+        <div id="ui-panel">
+            <p><b>[A] / [D] / [Panah]</b>: Gerak | <b>[Spasi]</b>: Tembak | <b>[P] / [ESC]</b>: Pause</p>
+            <div class="skill-container">
+                <div id="skillUlti" class="skill-btn">
+                    <span class="key">Q</span><span>Ultimate</span>
+                    <span class="skill-desc">Hapus Semua Musuh</span>
+                </div>
+                <div id="skillHelper" class="skill-btn">
+                    <span class="key">E</span><span>Helper</span>
+                    <span class="skill-desc">Bantuan Menembak</span>
+                </div>
+                <div id="skillCherry" class="skill-btn">
+                    <span class="key">R</span><span>Cherry Bomb</span>
+                    <span class="skill-desc">Ledakan Area</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="musik" src="pvz.mp3" loop></audio>
+    <audio id="sndShoot" src="tembak.mp3" preload="auto"></audio>
+    <audio id="sndHitEnemy" src="suara.mp3" preload="auto"></audio>
+    <audio id="sndHitPlayer" src="damage.mp3" preload="auto"></audio>
+    <audio id="sndExplode" src="exp.mp3" preload="auto"></audio>
+    <audio id="sndUlti" src="slash.mp3" preload="auto"></audio>
+
+    <script>
+        const player = document.getElementById("player");
+        const helperPlant = document.getElementById("helperPlant");
+        const gameArea = document.getElementById("gameArea");
+        const weatherOverlay = document.getElementById("weatherOverlay");
+        
+        const mainMenu = document.getElementById("mainMenu");
+        const gameOverScreen = document.getElementById("gameOverScreen");
+        const pauseScreen = document.getElementById("pauseScreen");
+        const gameHeader = document.getElementById("gameHeader");
+        const uiPanel = document.getElementById("ui-panel");
+        const skillToast = document.getElementById("skillToast");
+        const livesDisplay = document.getElementById("livesDisplay");
+
+        const skillUltiBtn = document.getElementById("skillUlti");
+        const skillHelperBtn = document.getElementById("skillHelper");
+        const skillCherryBtn = document.getElementById("skillCherry");
+        
+        const musik = document.getElementById("musik");
+        const sndShoot = document.getElementById("sndShoot");
+        const sndHitEnemy = document.getElementById("sndHitEnemy");
+        const sndHitPlayer = document.getElementById("sndHitPlayer");
+        const sndExplode = document.getElementById("sndExplode");
+        const sndUlti = document.getElementById("sndUlti");
+
+        let playerX = 185;
+        let score = 0;
+        let level = 1;
+        let playerLives = 3;
+        let enemySpeed = 3;
+        let spawnRate = 1200;
+        let gameActive = false;
+        let isPaused = false;
+        
+        let bossActive = false;
+        let bossHP = 0;
+        let bossElement = null;
+        let bossShootInterval = null;
+        let gameLoopTimeout = null;
+        let eventTimeout = null;
+        
+        let playerSkinFilter = "hue-rotate(0deg)"; 
+        let bgPosY = 0; 
+        let currentEvent = 'none'; 
+
+        let skills = { ulti: false, helper: false, cherry: false };
+        let helperActive = false;
+
+        let highscore = localStorage.getItem("highscore") || 0;
+        document.getElementById("highscore").textContent = highscore;
+        const keys = {};
+
+        function playSound(audioNode) {
+            let clone = audioNode.cloneNode();
+            clone.volume = 0.5;
+            clone.play().catch(() => {});
+        }
+
+        function triggerScreenShake() {
+            gameArea.classList.remove("shake-active");
+            void gameArea.offsetWidth; // Trigger reflow
+            gameArea.classList.add("shake-active");
+            setTimeout(() => gameArea.classList.remove("shake-active"), 300);
+        }
+
+        function createFloatingText(x, y, text, color) {
+            let floatEl = document.createElement("div");
+            floatEl.classList.add("floating-text");
+            floatEl.style.left = x + "px";
+            floatEl.style.top = y + "px";
+            floatEl.style.color = color;
+            floatEl.style.textShadow = `0 0 5px ${color}`;
+            floatEl.textContent = text;
+            gameArea.appendChild(floatEl);
+            setTimeout(() => { if (floatEl.parentNode) floatEl.remove(); }, 800);
+        }
+
+        function showToast(pesan, warna) {
+            skillToast.innerHTML = pesan;
+            skillToast.style.borderColor = warna;
+            skillToast.style.boxShadow = `0 0 15px ${warna}`;
+            skillToast.style.opacity = "1";
+            setTimeout(() => { skillToast.style.opacity = "0"; }, 2500);
+        }
+
+        function pilihSkin(derajat, el) {
+            document.querySelectorAll('.skin-option').forEach(opt => opt.classList.remove('active'));
+            el.classList.add('active');
+            playerSkinFilter = `hue-rotate(${derajat}deg)`;
+        }
+
+        function togglePause() {
+            if (!gameActive) return;
+            isPaused = !isPaused;
+            pauseScreen.style.display = isPaused ? "flex" : "none";
+            if (isPaused) {
+                musik.pause();
+            } else {
+                musik.play().catch(()=>{});
+            }
+        }
+
+        function mulaiGame() {
+            mainMenu.style.display = "none";
+            gameOverScreen.style.display = "none";
+            pauseScreen.style.display = "none";
+            gameHeader.style.display = "flex";
+            gameArea.style.display = "block";
+            uiPanel.style.display = "block";
+            
+            player.style.filter = playerSkinFilter;
+            helperPlant.style.filter = playerSkinFilter; 
+            
+            resetVariables();
+            gameActive = true;
+            isPaused = false;
+            updateUI();
+            gameLoop();
+            triggerRandomEvent();
+            if (musik.paused) musik.play().catch(()=>{});
+        }
+
+        function kembaliKeMenu() {
+            gameOverScreen.style.display = "none";
+            pauseScreen.style.display = "none";
+            gameHeader.style.display = "none";
+            gameArea.style.display = "none";
+            uiPanel.style.display = "none";
+            mainMenu.style.display = "flex";
+            musik.pause();
+            musik.currentTime = 0;
+            gameActive = false;
+            isPaused = false;
+        }
+
+        function resetGame() {
+            gameOverScreen.style.display = "none";
+            resetVariables();
+            gameActive = true;
+            isPaused = false;
+            updateUI();
+            gameLoop();
+            triggerRandomEvent();
+        }
+
+        function resetVariables() {
+            document.querySelectorAll(".enemy, .bullet, .enemy-bullet, .boss-bullet, .boss, .skill-drop, .floating-text").forEach(el => {
+                if(el.dataset.intervalId) clearInterval(parseInt(el.dataset.intervalId));
+                if(el.dataset.shootIntervalId) clearInterval(parseInt(el.dataset.shootIntervalId));
+                el.remove();
+            });
+            if(bossShootInterval) clearInterval(bossShootInterval);
+            if(gameLoopTimeout) clearTimeout(gameLoopTimeout);
+            if(eventTimeout) clearTimeout(eventTimeout);
+            
+            score = 0; level = 1; playerLives = 3;
+            enemySpeed = 3; spawnRate = 1200;
+            bossActive = false; bossElement = null;
+            playerX = 185; player.style.left = playerX + "px";
+            skills = { ulti: false, helper: false, cherry: false };
+            helperActive = false; helperPlant.style.display = "none";
+            
+            currentEvent = 'none';
+            weatherOverlay.className = "";
+        }
+
+        function updateUI() {
+            document.getElementById("score").textContent = score;
+            document.getElementById("levelDisplay").textContent = level;
+            livesDisplay.textContent = playerLives;
+            
+            if (score > highscore) {
+                highscore = score;
+                localStorage.setItem("highscore", highscore);
+                document.getElementById("highscore").textContent = highscore;
+            }
+
+            if(skills.ulti) skillUltiBtn.classList.add("ready-ulti"); else skillUltiBtn.classList.remove("ready-ulti");
+            if(skills.helper) skillHelperBtn.classList.add("ready-helper"); else skillHelperBtn.classList.remove("ready-helper");
+            if(skills.cherry) skillCherryBtn.classList.add("ready-cherry"); else skillCherryBtn.classList.remove("ready-cherry");
+        }
+
+        document.addEventListener("keydown", function(e) {
+            if (!gameActive) return;
+            let key = e.key.toLowerCase();
+            keys[key] = true;
+            
+            if (key === "p" || key === "escape") togglePause();
+            if (isPaused) return; 
+
+            if (key === "q") gunakanUltimate();
+            if (key === "e") panggilHelper();
+            if (key === "r") ledakkanCherryBomb();
+        });
+        document.addEventListener("keyup", function(e) { keys[e.key.toLowerCase()] = false; });
+
+        // MAIN LOOP
+        let lastShootTime = 0;
+        setInterval(() => {
+            if (!gameActive || isPaused) return;
+
+            bgPosY += (currentEvent === 'storm' ? 0.5 : 1);
+            gameArea.style.backgroundPositionY = bgPosY + "px";
+
+            if ((keys["arrowleft"] || keys["a"]) && playerX > 10) playerX -= 8;
+            if ((keys["arrowright"] || keys["d"]) && playerX < gameArea.offsetWidth - 90) playerX += 8;
+            
+            if (keys[" "]) {
+                let sekarang = Date.now();
+                if (sekarang - lastShootTime > 250) { 
+                    menembak(playerX + 30, 500, false);
+                    lastShootTime = sekarang;
+                    
+                    // Trigger recoil animation
+                    player.classList.add("player-shoot");
+                    setTimeout(() => player.classList.remove("player-shoot"), 150);
+                }
+            }
+
+            player.style.left = playerX + "px";
+            if (helperActive) { helperPlant.style.left = (playerX + 90) + "px"; }
+        }, 20);
+
+        function triggerRandomEvent() {
+            if (!gameActive) return;
+            if (!isPaused) {
+                let rand = Math.random();
+                if (rand < 0.2) {
+                    currentEvent = 'storm';
+                    weatherOverlay.className = "weather-storm";
+                    showToast("⛈️ BADAI DATANG!<br>Pergerakan musuh melambat!", "#0097e6");
+                } else if (rand < 0.4) {
+                    currentEvent = 'eclipse';
+                    weatherOverlay.className = "weather-eclipse";
+                    showToast("🌑 GERHANA!<br>Jarak pandang terbatas!", "#a8ff78");
+                } else {
+                    currentEvent = 'none';
+                    weatherOverlay.className = "";
+                }
+            }
+            eventTimeout = setTimeout(triggerRandomEvent, 12000 + Math.random() * 8000); 
+        }
+
+        function gunakanUltimate() {
+            if (!skills.ulti || !gameActive || isPaused) return;
+            triggerScreenShake();
+            let flash = document.createElement("div"); flash.classList.add("ulti-flash");
+            gameArea.appendChild(flash);
+            setTimeout(() => { if(flash.parentNode) flash.remove(); }, 800);
+            document.querySelectorAll(".enemy").forEach(enemy => matikanMusuh(enemy, false));
+            document.querySelectorAll(".boss-bullet, .enemy-bullet").forEach(b => b.remove());
+            playSound(sndUlti);
+            if (bossActive && bossElement) { bossHP -= 10; createFloatingText(bossElement.offsetLeft + 50, bossElement.offsetTop, "-10", "#ff0"); bossElement.style.opacity = "0.2"; setTimeout(() => { if(bossElement) bossElement.style.opacity = "1"; }, 200); if (bossHP <= 0) bossMati(); }
+            skills.ulti = false; updateUI();
+        }
+
+        function panggilHelper() {
+            if (!skills.helper || !gameActive || isPaused || helperActive) return;
+            helperActive = true; helperPlant.style.display = "block"; helperPlant.style.left = (playerX + 90) + "px";
+            let helperShootInterval = setInterval(() => { if(!gameActive || isPaused) return; menembak(playerX + 95, 520, true); }, 400);
+            setTimeout(() => { clearInterval(helperShootInterval); helperActive = false; helperPlant.style.display = "none"; }, 10000); 
+            skills.helper = false; updateUI();
+        }
+
+        function ledakkanCherryBomb() {
+            if (!skills.cherry || !gameActive || isPaused) return;
+            playSound(sndExplode);
+            triggerScreenShake();
+            let exp = document.createElement("div"); exp.classList.add("cherry-explosion"); exp.style.left = "225px"; exp.style.top = "300px"; gameArea.appendChild(exp);
+            setTimeout(() => { if(exp.parentNode) exp.remove(); }, 500);
+            document.querySelectorAll(".enemy").forEach(enemy => { let eTop = parseFloat(enemy.style.top); if (eTop > 50 && eTop < 500) matikanMusuh(enemy, true); });
+            if (bossActive && bossElement) { let bTop = parseFloat(bossElement.style.top); if (bTop > 0 && bTop < 400) { bossHP -= 15; createFloatingText(bossElement.offsetLeft + 50, bossElement.offsetTop, "-15", "#ff0"); bossElement.style.backgroundColor = "red"; setTimeout(() => { if(bossElement) bossElement.style.backgroundColor = "#8c7ae6"; }, 150); if (bossHP <= 0) bossMati(); } }
+            skills.cherry = false; updateUI();
+        }
+
+        function matikanMusuh(enemy, bisaDrop = true) {
+            let x = parseFloat(enemy.style.left); let y = parseFloat(enemy.style.top);
+            if(enemy.dataset.intervalId) clearInterval(parseInt(enemy.dataset.intervalId));
+            if(enemy.dataset.shootIntervalId) clearInterval(parseInt(enemy.dataset.shootIntervalId));
+            
+            // Death Animation
+            enemy.classList.add("enemy-dead");
+            setTimeout(() => { if(enemy.parentNode) enemy.remove(); }, 200);
+
+            let points = parseInt(enemy.dataset.pointValue || 1);
+            score += points;
+            createFloatingText(x + 20, y, `+${points}`, "#a8ff78");
+            
+            // Kemungkinan Drop dinaikkan sedikit untuk menampung drop nyawa
+            if (bisaDrop && Math.random() < 0.20) munculkanDropSkill(x, y);
+            updateUI(); cekLevelDanBoss();
+        }
+
+        function munculkanDropSkill(x, y) {
+            let drop = document.createElement("div"); drop.classList.add("skill-drop"); drop.style.left = x + "px"; drop.style.top = y + "px";
+            let rand = Math.random(); let tipe = "", teks = "", warna = "";
+            
+            if (rand < 0.25) { tipe = "ulti"; teks = "Q"; warna="#ff9800"; drop.classList.add("drop-ulti"); } 
+            else if (rand < 0.50) { tipe = "helper"; teks = "E"; warna="#00bcd4"; drop.classList.add("drop-helper"); } 
+            else if (rand < 0.75) { tipe = "cherry"; teks = "R"; warna="#e91e63"; drop.classList.add("drop-cherry"); }
+            else { tipe = "life"; teks = "❤️"; warna="#4CAF50"; drop.classList.add("drop-life"); }
+            
+            drop.textContent = teks; gameArea.appendChild(drop);
+            let dropInterval = setInterval(() => {
+                if(!gameActive || isPaused) return;
+                y += 2; drop.style.top = y + "px";
+                if (cekTabrakan(drop.getBoundingClientRect(), player.getBoundingClientRect())) {
+                    if (tipe === "life") {
+                        playerLives++;
+                        livesDisplay.classList.add("lives-bump");
+                        setTimeout(() => livesDisplay.classList.remove("lives-bump"), 300);
+                        showToast("❤️ Nyawa +1!", warna);
+                    } else {
+                        skills[tipe] = true;
+                        showToast(tipe === "ulti" ? "Ultimate Siap! (Q)" : (tipe === "helper" ? "Helper Siap! (E)" : "Cherry Bomb Siap! (R)"), warna);
+                    }
+                    updateUI(); clearInterval(dropInterval); drop.remove();
+                }
+                if (y > 600) { clearInterval(dropInterval); drop.remove(); }
+            }, 20);
+        }
+
+        function menembak(xPos, yPos, isHelper) {
+            let bullet = document.createElement("div"); bullet.classList.add("bullet");
+            if (isHelper) { bullet.style.width = "15px"; bullet.style.height = "15px"; }
+            playSound(sndShoot);
+            let bulletY = yPos; bullet.style.left = xPos + "px"; bullet.style.top = bulletY + "px";
+            gameArea.appendChild(bullet);
+
+            let bulletInterval = setInterval(() => {
+                if(!gameActive || isPaused) return;
+                bulletY -= 12; bullet.style.top = bulletY + "px";
+                let bRect = bullet.getBoundingClientRect();
+
+                document.querySelectorAll(".enemy:not(.enemy-dead)").forEach(enemy => {
+                    if (cekTabrakan(bRect, enemy.getBoundingClientRect())) {
+                        hapusElemen(bullet, bulletInterval);
+                        playSound(sndHitEnemy);
+
+                        if (enemy.dataset.hasShield === "true") {
+                            enemy.dataset.hasShield = "false";
+                            enemy.classList.remove("has-shield");
+                            createFloatingText(enemy.offsetLeft + 20, enemy.offsetTop, "Shield Broken!", "cyan");
+                            return; 
+                        }
+
+                        let hp = parseInt(enemy.dataset.hp);
+                        if (hp > 1) {
+                            enemy.dataset.hp = hp - 1;
+                            let prevBg = enemy.style.backgroundColor;
+                            enemy.style.backgroundColor = "white";
+                            setTimeout(() => { if(enemy) enemy.style.backgroundColor = prevBg; }, 100);
+                        } else { matikanMusuh(enemy, true); }
+                    }
+                });
+
+                if (bossActive && bossElement && cekTabrakan(bRect, bossElement.getBoundingClientRect())) {
+                    hapusElemen(bullet, bulletInterval); playSound(sndHitEnemy); bossHP--;
+                    bossElement.style.opacity = "0.5"; setTimeout(() => { if(bossElement) bossElement.style.opacity = "1"; }, 100);
+                    if (bossHP <= 0) bossMati();
+                }
+                if (bulletY < -50) hapusElemen(bullet, bulletInterval);
+            }, 20);
+        }
+
+        function tembakanMusuh(x, y, tipe) {
+            let eBullet = document.createElement("div"); eBullet.classList.add(tipe === 'boss' ? "boss-bullet" : "enemy-bullet"); eBullet.style.left = x + "px"; eBullet.style.top = y + "px"; gameArea.appendChild(eBullet);
+            let bY = y; let kecepatan = tipe === 'boss' ? 8 : 5;
+            let bInterval = setInterval(() => {
+                if(!gameActive || isPaused) return;
+                bY += kecepatan; eBullet.style.top = bY + "px";
+                if (cekTabrakan(eBullet.getBoundingClientRect(), player.getBoundingClientRect())) { hapusElemen(eBullet, bInterval); kurangiNyawa(); }
+                if (bY > 600) hapusElemen(eBullet, bInterval);
+            }, 30);
+        }
+
+        function buatMusuh() {
+            if (!gameActive || bossActive || isPaused) return;
+
+            let enemy = document.createElement("div");
+            enemy.classList.add("enemy");
+            
+            let r = Math.random();
+            let type = 'normal';
+            enemy.dataset.hp = 1;
+            enemy.dataset.pointValue = 1;
+
+            if (level > 1 && r < 0.15) type = 'shielded';
+            else if (level > 2 && r < 0.30) type = 'kamikaze';
+            else if (level > 2 && r < 0.45) type = 'zigzag';
+            else if (level > 1 && r < 0.60) type = 'shooter';
+            else if (level > 1 && r < 0.75) type = 'tough';
+
+            if (type === 'tough') { enemy.classList.add("enemy-tough"); enemy.dataset.hp = 2; enemy.dataset.pointValue = 2;} 
+            else if (type === 'shooter') { enemy.classList.add("enemy-shooter"); enemy.dataset.hp = 3; enemy.dataset.pointValue = 2;} 
+            else if (type === 'shielded') { enemy.classList.add("has-shield"); enemy.dataset.hp = 2; enemy.dataset.hasShield = "true"; enemy.dataset.pointValue = 3;}
+            else if (type === 'kamikaze') { enemy.classList.add("enemy-kamikaze"); enemy.dataset.hp = 1; enemy.dataset.pointValue = 3;}
+            else if (type === 'zigzag') { enemy.classList.add("enemy-zigzag"); enemy.dataset.hp = 1; enemy.dataset.pointValue = 2;}
+            
+            let startX = Math.random() * (gameArea.offsetWidth - 80);
+            let enemyX = startX;
+            let enemyY = -100;
+
+            enemy.style.left = enemyX + "px"; enemy.style.top = enemyY + "px";
+            gameArea.appendChild(enemy);
+
+            let enemyInterval = setInterval(() => {
+                if(!gameActive || isPaused) return;
+                
+                let speedMod = (currentEvent === 'storm') ? 0.4 : 1; 
+                let currentSpeed = enemySpeed * speedMod;
+
+                if (type === 'kamikaze') {
+                    let targetX = playerX;
+                    enemyX += (targetX - enemyX) * 0.03; 
+                    enemyY += currentSpeed * 1.5; 
+                } 
+                else if (type === 'zigzag') {
+                    enemyX = startX + Math.sin(enemyY / 40) * 60;
+                    enemyY += currentSpeed * 0.8; 
+                } 
+                else {
+                    if(type === 'tough') currentSpeed *= 0.7;
+                    if(type === 'shooter') currentSpeed *= 0.5;
+                    enemyY += currentSpeed;
+                }
+
+                if(enemyX < 0) enemyX = 0;
+                if(enemyX > gameArea.offsetWidth - 70) enemyX = gameArea.offsetWidth - 70;
+
+                enemy.style.top = enemyY + "px";
+                enemy.style.left = enemyX + "px";
+                
+                if (enemyY > 580) { matikanMusuh(enemy, false); kurangiNyawa(); }
+            }, 30);
+            enemy.dataset.intervalId = enemyInterval;
+
+            if (type === 'shooter') {
+                let shootIntervalId = setInterval(() => {
+                    if (!gameActive || isPaused) return;
+                    tembakanMusuh(parseFloat(enemy.style.left) + 25, parseFloat(enemy.style.top) + 60, 'normal');
+                }, 2000); 
+                enemy.dataset.shootIntervalId = shootIntervalId;
+            }
+        }
+
+        function munculkanBoss() {
+            bossActive = true; bossHP = 20 + (level * 3); 
+            bossElement = document.createElement("div"); bossElement.classList.add("boss");
+            let bossX = 165; let bossY = -150; let arahBoss = 1; 
+            bossElement.style.left = bossX + "px"; bossElement.style.top = bossY + "px"; gameArea.appendChild(bossElement);
+            let bossInterval = setInterval(() => {
+                if (!gameActive || isPaused) return;
+                if (bossY < 30) bossY += (currentEvent === 'storm' ? 1 : 2);
+                else { bossX += (currentEvent === 'storm' ? 1.5 : 3) * arahBoss; if (bossX <= 0 || bossX >= gameArea.offsetWidth - 120) arahBoss *= -1; }
+                if (bossElement) { bossElement.style.top = bossY + "px"; bossElement.style.left = bossX + "px"; }
+            }, 30);
+            bossElement.dataset.intervalId = bossInterval;
+            bossShootInterval = setInterval(() => {
+                if (!gameActive || !bossActive || isPaused) return;
+                tembakanMusuh(bossX + 45, bossY + 120, 'boss');
+            }, 1500 - (level * 50));
+        }
+
+        function cekTabrakan(rect1, rect2) { return ( rect1.left < rect2.right && rect1.right > rect2.left && rect1.top < rect2.bottom && rect1.bottom > rect2.top ); }
+        function hapusElemen(el, interval) { if(el && el.parentNode) el.remove(); clearInterval(interval); }
+
+        function kurangiNyawa() {
+            playerLives--; updateUI(); playSound(sndHitPlayer); 
+            triggerScreenShake();
+            player.style.opacity = "0.3";
+            player.style.filter = `${playerSkinFilter} brightness(50%) sepia(1)`;
+            setTimeout(() => { player.style.opacity = "1"; player.style.filter = playerSkinFilter; }, 300);
+            if (playerLives <= 0) {
+                gameActive = false;
+                document.getElementById('finalScore').textContent = score;
+                document.getElementById('finalLevel').textContent = level;
+                gameOverScreen.style.display = "flex"; 
+            }
+        }
+
+        function cekLevelDanBoss() {
+            if (score > 0 && score % 15 === 0) {
+                level = Math.floor(score / 15) + 1;
+                enemySpeed = 3 + (level * 0.4); 
+                spawnRate = Math.max(500, 1200 - (level * 60)); 
+            }
+            if (score > 0 && score % 50 === 0 && !bossActive) munculkanBoss();
+            updateUI();
+        }
+
+        function bossMati() {
+            clearInterval(parseInt(bossElement.dataset.intervalId)); clearInterval(bossShootInterval);
+            bossElement.classList.add("enemy-dead");
+            setTimeout(() => { if(bossElement) bossElement.remove(); bossElement = null; bossActive = false; }, 200); 
+            score += 30; 
+            for(let i=0; i<3; i++) { setTimeout(() => { munculkanDropSkill(Math.random() * (gameArea.offsetWidth - 40), 50); }, i * 300); }
+            updateUI(); cekLevelDanBoss();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            if (!isPaused) buatMusuh();
+            gameLoopTimeout = setTimeout(gameLoop, spawnRate);
+        }
+    </script>
+</body>
+</html>

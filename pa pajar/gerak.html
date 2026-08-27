@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>begerak</title>
+    <style>
+        #app{
+            display: flex;
+            justify-content: center;
+        }
+       #arena{
+        position: absolute;
+        width: 90%;
+        height: 70%;
+        border: 1px solid blueviolet;
+       }
+       #objek{
+        position: absolute;
+        width: 50px;
+        height:50px;
+        background-color: rgb(255, 255, 255);
+        border: 100px solid rgb(64, 0, 255);
+        left: 50%;
+        top : 50%;
+        scale: calc(1);
+       }
+       #controller{
+        position: absolute;
+        top: 75%;
+        left: 10%;
+        scale: calc(2);
+       }
+       button{
+        width: 100%;
+       }
+       td{
+        width: 45px;
+       }
+
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="arena">
+            <div id="objek">
+
+            </div>
+        </div>
+    </div>
+
+    <div id="controller">
+        <table>
+            <tr>
+                <td></td>
+                <td><button id="btnUp">atas</td>
+                <td></td>    
+            </tr>
+              <tr>
+                <td><button id="btnLeft">kiri</td>
+                <td></td>
+                <td><button id="btnRight">kanan</td>
+            </tr>
+              <tr>
+                <td></td>
+                <td><button id="btnDown">bawah</td>
+                <td></td>    
+            </tr>
+        </table>
+    </div>
+
+    <script>
+
+        const objek = document.querySelector('#objek')
+        const arena = document.querySelector('#arena')
+       
+        const btnUp = document.querySelector('#btnUp')
+        const btnDown = document.querySelector('#btnDown')
+
+        const btnLeft = document.querySelector('#btnLeft')
+        const btnRight = document.querySelector('#btnRight')
+
+        const margin = 20
+        btnUp.addEventListener('click',() =>{
+            if (objek.offsetTop > 0 )
+            objek.style.top=objek.offsetTop -5 + "px"
+            });
+        
+        btnDown.addEventListener('click',() =>{
+            if ( objek.offsetTop + objek.offsetHeight + margin <arena.offsetHeight )
+           
+            objek.style.top=objek.offsetTop +5 + "px"
+            });
+        
+         btnLeft.addEventListener('click',() =>{
+            if (objek.offsetLeft > 0 )
+            objek.style.left=objek.offsetLeft -5 + "px"
+            });
+        btnRight.addEventListener('click',() =>{
+            if ( objek.offsetLeft + objek.offsetWidth + margin < arena.offsetWidth )
+           
+            objek.style.left=objek.offsetLeft +5 + "px"
+            });
+
+ 
+
+
+document.addEventListener('keydown', (b) => {
+    const speed = 40;
+    let bawah = arena.offsetHeight - objek.offsetHeight
+    let kanan = arena.offsetWidth - objek.offsetWidth
+
+    switch(b.key) {
+        case 'w':
+        case 'ArrowUp':
+
+        
+            objek.style.top = Math.max(0,objek.offsetTop - speed  )+"px"
+        
+            break;
+
+        case 's':
+        case 'ArrowDown':
+            
+            objek.style.top =  Math.min(bawah,objek.offsetTop + speed  )+"px"
+            break;
+
+        case 'a':
+        case 'ArrowLeft':
+              
+           
+            objek.style.left =  Math.max(0,objek.offsetLeft - speed  )+"px"
+            break;
+
+        case 'd':
+        case 'ArrowRight':
+            
+            objek.style.left =  Math.min(kanan,objek.offsetLeft + speed  )+"px"
+            break;
+    }
+});
+
+
+let posX =225
+
+function block (arah){
+
+    const kanan = arena.clientWidth -objek.clientWidth
+    const kiri = arena.clientHeight -objek.clientHeight
+
+
+
+}
+
+    </script>
+</body>
+</html>

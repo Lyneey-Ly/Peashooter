@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form</title>
+</head>
+<body>
+    <form name="example" method="post" target="_blank" action="form-submit.html" enctype="application/x-www-form-urlencoded">
+    
+    </form>
+
+    <form name="registrasi" action="form.html" method="get" enctype="multipart/form-data">
+        <fieldset>
+            <legend>Data Diri U</legend>
+        <label for="nama">Nama</label><br>
+        <input type="text" name="nama" id="nama"><br>
+
+         <label for="email">Email</label><br>
+        <input type="text" name="email" id="email"><br>
+        
+        <label for="pass">Password</label><br>
+        <input type="password" name="passw" id="pass"><br>
+
+        <label for="telepon">Telepon</label><br>
+        <input type="tel" name="telepon" id="telepon" value="62" pattern="62[0-9]{5,20}"><br>
+
+        </fieldset><br>
+        
+        <fieldset>
+        <legend>Admin Memastikan</legend>
+        <label for="postfile">Pilih FIle</label><br>
+        <input type="file" name="fileee" id="postfile"><br>
+        
+        Hoby<br>
+        <input type="checkbox" name="hobi" id="gaming">
+        <label for="gaming">Gaming</label><br>
+        
+        <input type="checkbox" name="hobi" id="coding">
+        <label for="coding">Coding</label><br>
+
+        Dafa Ganteng:<br>
+        <input type="radio" name="wajah" id="iya">
+        <label for="iya">Iya Woiii</label><br>
+        
+        <input type="radio" name="wajah" id="banget">
+        <label for="banget">Bangettttt &hearts;</label><br>
+
+        </fieldset><br>
+        
+        <fieldset>
+            <legend>Admin ny Kepo</legend>
+            <label for="yuerel">Website U</label>
+        <input type="url" name="url" id="yuerel" required><br>
+
+        <label for="pilih">Makanan</label>
+        <select id="pilih">
+            <optgroup label="Asin">
+                <option value="ayam">Ayam Goreng</option>
+                <option value="dimsum">Dimsum</option>
+                <option value="nasi">Nasi Goreng</option>
+            </optgroup>
+            <optgroup label="Manis">
+                <option value="piscok">PIsang Cokelat</option>
+                <option value="martabak">Martabak</option>
+                <option value="roti">Roti Bakar</option>
+            </optgroup>
+            <optgroup label="Es">
+                <option value="esteh">Es Teh</option>
+                <option value="esjeruk">Es Jeruk</option>
+                <option value="matcha">Matcha</option>
+                <option value="kopi">Kopi</option>
+            </optgroup>
+        </select><br>
+
+
+        <label for="tgl">Tanggal Perpus</label>
+        <input type="date" name="tanggal" id="tgl" min="2025-12-25" max="2026-06-19"><br>
+
+        <label for="detaim">Pengumpulan Video Vlog</label>
+        <input type="datetime-local" name="datetime" id="detaim" min="2026-06-19T04:35" max="2026-06-22T23:57">
+        </fieldset>
+        
+        
+        
+        <input type="reset" value="resetkuy">
+        <button style="background-color: blanchedalmond;" type="submit">Kirim</button>
+    </form>
+    <!--form atribut: name(harus unik, seperti id), action(berisi url kemana info form akan dikirim),method(get,post(defaultnya get))
+    enctype(tipe data form, like"multipart/form-data" jika input data berisi file), method(GET,POST), target(dmn hasil form akan ditampilkan"-self" "_blank")-->
+
+    <!-- tag atribut name(menamai input), type(memilih jenis input), value(menambah nilai awal), disabled(biar tidak bisa diisi),
+    readonly(input tidak bisa diubah), required(harus diisi)-->
+
+    <!-- input text( data text tulisan string), input satu baris, tidak bisa enter -->
+    <!-- input type submit : untuk mengirimkan data yang telah diisi di form -->
+    <!-- label : caption untuk input, bisa dikaitkan dengan input, atribut "for" untuk mengaitkannya dengan input "id" -->
+    <!-- untuk memproses input kita harus menggunakan teknologi berbasis server, PHP,NODEJS,Java -->
+    <!-- input type reset : jika diklik maka nilainya akan direset/ sesuai default, bukan dihapus, tombol -->
+    <!-- input checkbox tipe ceklis jadi bisa nge ceklis, kita tinggal nge ceklis, menerima input lebih dari 1, 
+         inputannya sudah ditentukan, pake value, name nya bisa sama semua cz satu kestuan, tapi id nyabeda, karena ke labelnya beda -->
+    <!-- input date: inputan tanggal/kalender, mengubah nilai value di input date menggunakan format yyyy-mm-dd, min dan max,minimal dan maximal tanggal yang dipilih-->
+    <!-- input datetime-local : waktunya sampe ke menit, format waktu yyyy-mm-ddThh:mm,  min dan max,minimal dan maximal waktu yang dipilih -->
+    <!-- input month: inputan tanggal sampai bulan, formatnya=yyyy:mm, ada min & max nya -->
+    <!-- input time : jika butuh waktu jam dan menit, formatnya hh:mm, ada min & max nya -->
+    <!-- input email : itu tuh text tapi formatnya harus email, require=wajib diisi -->
+    <!-- input file : mengupload/mengirim file, agar form mengirim berkas file nya harus menggunakan method post & enctype myultiplat/form-data -->
+    <!-- input hidden : inputan datanya tidak terlihat oleh pengguna web, tapi bakal dikirm nilainya -->
+    <!-- input number: inputan angka/nomor, ada atribut min dan maxn ya-->
+    <!-- input password : sama seprti input type text, cuman text nya dirahasiakan, cocok buat yang rahasia -->
+    <!-- input radio : input informasi pilihan(cocok utk data pilihan ganda), kalo check box bisa milih lebih dari satu meskipun pake name yg sama, kalo radio hanya bisa pilih satu, meskipun name nya sama -->
+    <!-- input tel(telephone): untuk informasi telephone tapi aturannya harus kita tentukan sendiri, cz tiap negara punya nomor telpon berbeda,
+         atribut pattern(isinya harus berisi Regular Expression(https://regexr.com)) utk mengubah aturan format,tambahin atribut pattern, misal pattern="(62) [0-9] {5,20}"-->
+    <!-- input url:menerima inputan dalam bentuk url, seperti alamat website(pribadi,sosmed,dll) -->
+    <!-- tag <textarea> : teks multibaris, atribut cols utk mementukan panjang input, rows:tinggi input -->
+    <!--  tag <button> : lebih flexible dibandingkan input button, bedanya tagbutton memiliki content,bisa nambahin isi misal(text/gambar), atribut type(button,reset,submit)-->
+    <!--  tag<select> : alternatif input radio, kelebihannya juga lebih rapih, atribut name,id(biar konek ke label,dll)-->
+    <!--  tag<option>: menambah opsi di dalam select tag, atribut value sebagai nilainya(yg dikirm ke datanya), atribut selected untuk default opsi nya-->
+    <!--  tag<optgrup> : saat optionnya bnyk bgt, membungkus tag option, atribut label utk menambah deskripsi grup-->
+    <!--  tag <fielsdset> : membungkus/grouping input, digunakan kalau input data sgt bnyk, contoh ketika registrasi--> 
+    <!--  tag <legend> menambahkan informasi berupa deskripsi groupnya/ caption groupnya-->
+    </body>
+</html>
